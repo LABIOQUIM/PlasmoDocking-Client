@@ -16,9 +16,9 @@ import { LoginResponseDto, useAuthStore } from "@/store/auth";
 import { useLoginAuthLoginPost } from "@/api/generate/auth/auth";
 
 // Schema de validação
-export const loginAuthLoginPostBody = z.object({
+const loginAuthLoginPostBody = z.object({
   email: z.string().email("Email inválido"),
-  password: z.string().min(1, "Senha é obrigatória")
+  password: z.string().min(6, "Senha é obrigatória")
 });
 
 type LoginFormData = z.infer<typeof loginAuthLoginPostBody>;

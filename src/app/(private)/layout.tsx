@@ -1,5 +1,4 @@
 'use client';
-import AuthWrapper from '@/components/plasmodocking/withAuth/withAuth';
 import { ReactNode } from 'react';
 import { Analytics } from "@vercel/analytics/react"
 

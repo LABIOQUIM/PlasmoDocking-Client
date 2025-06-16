@@ -5,8 +5,9 @@ import { useTranslations} from 'next-intl';
 import Input from "@/components/plasmodocking/Input/Input";
 import Button from "@/components/basics/Button/Button";
 import Alert from '@/components/plasmodocking/Alerts/Alert';
-import axios from "axios";
 import Footer from "@/components/plasmodocking/Footer/Footer";
+import api from "@/api/api";
+import { useRouter } from 'next/navigation';
 
 
 interface AlertType {
@@ -15,6 +16,7 @@ interface AlertType {
 }
 
 const SignUp: React.FC = () => {
+  const router = useRouter();
   const t = useTranslations('SignUp');
   const [alert, setAlert] = useState<AlertType | null>(null);
   const [formData, setFormData] = useState({
@@ -53,10 +55,13 @@ const SignUp: React.FC = () => {
     }
 
     try {
-      const response = await axios.post('/api/create-user', formData);
+      const response = await api.post('/users', formData);
 
       console.log('Usuário criado com sucesso!', response.data);
       showAlert('success', t('createUserSuccess'));
+      setTimeout(() => {
+        router.push('/');
+      }, 1000);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       if (error.response && error.response.data) {
