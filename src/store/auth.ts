@@ -1,7 +1,6 @@
 
 import { create } from "zustand"
 import { persist, createJSONStorage } from "zustand/middleware"
-import axios from "axios"
 import setCookie, { clearAuthCookies } from "@/utils/setCookie"
 import { UserOut } from "@/api/generate/plasmoDockingAPI.schemas"
 
@@ -29,25 +28,7 @@ export const useAuthStore = create<AuthState>()(
         if (data.access_token) {
           set({ loginResponse: data })
           setCookie(data.access_token)
-          try {
-            const response = await axios.get<UserOut>(`${process.env.NEXT_PUBLIC_API}/auth/profile`, {
-              headers: {
-                Authorization: `Bearer ${data.access_token}`,
-              },
-              timeout: 10000, // 10 seconds timeout
-            })
-            set({ userProfile: response.data })
-          } catch (error) {
-            if (axios.isAxiosError(error)) {
-              if (error.code === "ECONNABORTED") {
-                console.error("Request timed out when fetching user profile")
-              } else {
-                console.error("Failed to fetch user profile:", error.response?.data || error.message)
-              }
-            } else {
-              console.error("An unexpected error occurred:", error)
-            }
-          }
+         
         } else {
           console.error("Access token is missing in the login response")
         }

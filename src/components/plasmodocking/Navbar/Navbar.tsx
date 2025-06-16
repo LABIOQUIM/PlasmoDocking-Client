@@ -21,11 +21,11 @@ import { AiOutlineMenu, AiOutlineClose } from "react-icons/ai";
 import { useAuthStore } from '@/store/auth';
 
 const ResponsiveAppBar: React.FC = () => {
-  const { logout, loginResponse } = useAuthStore();
+  const { logout,  userProfile } = useAuthStore();
   const t = useTranslations('Navbar');
   const [menuOpen, setMenuOpen] = useState(false);
-  const isAuthenticated = loginResponse ? true : false;
-  const isAdmin = false; // Verificação se é admin
+  const isAuthenticated = userProfile ? true : false;
+  const isAdmin = userProfile?.role === 'ADMIN'; // Verificação se é admin
 
   const componentsVivax: { title: string; href: string; description: string }[] = [
     {

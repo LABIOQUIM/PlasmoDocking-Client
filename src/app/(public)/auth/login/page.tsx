@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 import Link from "next/link";
 import { useState } from "react";
@@ -33,7 +34,7 @@ const SignIn: React.FC = () => {
   const t = useTranslations('SignIn');
   const [alert, setAlert] = useState<AlertType | null>(null);
   const [showPassword, setShowPassword] = useState(false);
-  const { setLoginResponse } = useAuthStore();
+  const { setLoginResponse, setUserProfile } = useAuthStore();
   const { mutateAsync, isPending } = useLoginAuthLoginPost();
 
   // Configuração do React Hook Form com Zod
@@ -51,9 +52,10 @@ const SignIn: React.FC = () => {
       // Limpa alertas anteriores
       setAlert(null);
       
-      const userData = await mutateAsync({ data });
-      await setLoginResponse(userData as LoginResponseDto);
-      
+      const userData = await mutateAsync({ data }) as LoginResponseDto & { user: any };
+      await setLoginResponse({access_token: userData.access_token, token_type: userData.token_type} as LoginResponseDto);
+      await setUserProfile(userData.user);
+
       // Mostra sucesso antes de redirecionar
       setAlert({
         type: 'success',
