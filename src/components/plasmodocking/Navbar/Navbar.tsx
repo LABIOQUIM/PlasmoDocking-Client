@@ -17,19 +17,19 @@ import {
 import { Button } from "@/components/ui/button";
 import renderItalic from '@/utils/renderItalic';
 import LocaleSwitcher from '../i18n/LocaleSwitcher';
-import { useAuthStore } from '@/store/auth-store';
 import { AiOutlineMenu, AiOutlineClose } from "react-icons/ai";
+import { useAuthStore } from '@/store/auth';
 
 const ResponsiveAppBar: React.FC = () => {
-  const { isAuthenticated, logout } = useAuthStore();
+  const { logout, userProfile } = useAuthStore();
   const t = useTranslations('Navbar');
   const [menuOpen, setMenuOpen] = useState(false);
+  const isAuthenticated = userProfile ? true : false;
+  const isAdmin = userProfile?.role === "ADMIN"; // Verificação se é admin
 
   const componentsVivax: { title: string; href: string; description: string }[] = [
     {
       title: renderItalic(t('plasmodium_vivax_with_redocking')),
-      // href: `/plasmodocking/vivax/with-redocking`,
-      // description: renderItalic(t('plasmodium_vivax_with_redocking_description')),
       href: "",
       description: renderItalic(t('plasmodium_vivax_without_redocking_description')),
     },
@@ -39,6 +39,7 @@ const ResponsiveAppBar: React.FC = () => {
       description: renderItalic(t('plasmodium_vivax_without_redocking_description')),
     }
   ]
+  
   const componentsFalciparum: { title: string; href: string; description: string }[] = [
     {
       title: renderItalic(t('plasmodium_falciparum_with_redocking')),
@@ -51,6 +52,7 @@ const ResponsiveAppBar: React.FC = () => {
       description: renderItalic(t('plasmodium_falciparum_without_redocking_description')),
     }
   ]
+
   return (
     <nav className="fixed top-0 h-[70px] bg-[#263554] px-5 md:px-10 py-5 flex justify-between items-center w-full z-[1000] border-b-2 border-black">
       <div className="flex items-center">
@@ -60,6 +62,7 @@ const ResponsiveAppBar: React.FC = () => {
           alt="Your Company"
           width={50}
           height={50}
+          priority
         />
         <span className='text-white my-auto font-semibold mx-2'>{t('plasmodocking')}</span>
       </div>
@@ -117,6 +120,17 @@ const ResponsiveAppBar: React.FC = () => {
                     </ul>
                   </NavigationMenuContent>
                 </NavigationMenuItem>
+
+                {/* Menu Macromoléculas - APENAS para admin */}
+                {isAdmin && (
+                  <NavigationMenuItem>
+                    <Link href={`/molecules`} legacyBehavior passHref>
+                      <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+                        Macromoléculas
+                      </NavigationMenuLink>
+                    </Link>
+                  </NavigationMenuItem>
+                )}
 
                 <NavigationMenuItem>
                   <Link href={`/result`} legacyBehavior passHref>
@@ -198,6 +212,20 @@ const ResponsiveAppBar: React.FC = () => {
                     {t('plasmodium_falciparum_without_redocking')}
                   </Link>
                 </li>
+
+                {/* Link para Macromoléculas - APENAS para admin */}
+                {isAdmin && (
+                  <li>
+                    <Link
+                      href="/molecules"
+                      className="block w-full py-3 px-4 rounded-md shadow-md hover:bg-white hover:text-black"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      Macromoléculas
+                    </Link>
+                  </li>
+                )}
+
                 <li>
                   <Link
                     href="/result"

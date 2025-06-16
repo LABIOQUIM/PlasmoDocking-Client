@@ -44,6 +44,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   ...getInitialState(),
   login: (user, accessToken) => {
     set({ isAuthenticated: true, user, accessToken });
+    
 
     // Salva no localStorage
     localStorage.setItem('user', JSON.stringify(user));

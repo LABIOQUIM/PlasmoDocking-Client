@@ -1,0 +1,222 @@
+[
+    {
+        "id": 1,
+        "nome": "L-lactate dehydrogenase",
+        "rec": "2A92",
+        "rec_fld": "macromoleculas/comRedocking/2A92/2A92_A.maps.fld",
+        "ligante_original": "NAI",
+        "rmsd_redoking": null,
+        "energia_orinal": null,
+        "gridsize": "78, 69, 75",
+        "gridcenter": "-14.248, -27.884, 3.358"
+    },
+    {
+        "id": 2,
+        "nome": "6-pyruvoyl tetrahydropterin synthase",
+        "rec": "2A0S",
+        "rec_fld": "macromoleculas/comRedocking/2A0S/2A0S_A.maps.fld",
+        "ligante_original": "BIOPTERIN",
+        "rmsd_redoking": null,
+        "energia_orinal": null,
+        "gridsize": "51, 48, 53",
+        "gridcenter": "-16.813, -11.935, -1.094"
+    },
+    {
+        "id": 3,
+        "nome": "adenosine deaminase",
+        "rec": "2PGF",
+        "rec_fld": "macromoleculas/comRedocking/2PGF/2PGF_A.maps.fld",
+        "ligante_original": "ADN",
+        "rmsd_redoking": null,
+        "energia_orinal": null,
+        "gridsize": "46, 47, 46",
+        "gridcenter": "29.092, 25.111, 38.284"
+    },
+    {
+        "id": 4,
+        "nome": "70 kDa peptidylprolyl isomerase, putative",
+        "rec": "3IHZ",
+        "rec_fld": "macromoleculas/comRedocking/3IHZ/3IHZ_A.maps.fld",
+        "ligante_original": "FK5",
+        "rmsd_redoking": null,
+        "energia_orinal": null,
+        "gridsize": "58, 63, 74",
+        "gridcenter": "-4.454, -7.142, -32.378"
+    },
+    {
+        "id": 5,
+        "nome": "6-pyruvoyl tetrahydrobiopterin synthase",
+        "rec": "3LX3",
+        "rec_fld": "macromoleculas/comRedocking/3LX3/3LX3_A.maps.fld",
+        "ligante_original": "XTN",
+        "rmsd_redoking": null,
+        "energia_orinal": null,
+        "gridsize": "29, 33, 37",
+        "gridcenter": "-15.088, 12.588, 24.976"
+    },
+    {
+        "id": 6,
+        "nome": "Phosphoglycerate kinase",
+        "rec": "6YJE",
+        "rec_fld": "macromoleculas/comRedocking/6YJE/6YJE_A.maps.fld",
+        "ligante_original": "OTQ",
+        "rmsd_redoking": null,
+        "energia_orinal": null,
+        "gridsize": "40, 51, 43",
+        "gridcenter": "41.075, 17.824, -4.162"
+    },
+    {
+        "id": 7,
+        "nome": "Phenylalanyl-tRNA synthetase beta chain, putative",
+        "rec": "7BY6",
+        "rec_fld": "macromoleculas/comRedocking/7BY6/7BY6_A.maps.fld",
+        "ligante_original": "FB9",
+        "rmsd_redoking": null,
+        "energia_orinal": null,
+        "gridsize": "50, 50, 50",
+        "gridcenter": "21.902, 2.089, 25.297"
+    },
+    {
+        "id": 8,
+        "nome": "Plasmepsin X",
+        "rec": "7TBD",
+        "rec_fld": "macromoleculas/comRedocking/7TBD/7TBD_A.maps.fld",
+        "ligante_original": "I0L",
+        "rmsd_redoking": null,
+        "energia_orinal": null,
+        "gridsize": "77, 59, 53",
+        "gridcenter": "-6.362, 18.004, 50.135"
+    },
+    {
+        "id": 9,
+        "nome": "Serine hydroxymethyltransferase",
+        "rec": "5XMV",
+        "rec_fld": "macromoleculas/comRedocking/5XMV/5XMV_A.maps.fld",
+        "ligante_original": "8AU",
+        "rmsd_redoking": null,
+        "energia_orinal": null,
+        "gridsize": "50, 50, 50",
+        "gridcenter": "44.725, 57.528, 99.048"
+    },
+    {
+        "id": 10,
+        "nome": "Guanylate kinase",
+        "rec": "2QOR",
+        "rec_fld": "macromoleculas/comRedocking/2QOR/2QOR_A.maps.fld",
+        "ligante_original": "5GP",
+        "rmsd_redoking": null,
+        "energia_orinal": null,
+        "gridsize": "50, 50, 50",
+        "gridcenter": "7.704, 4.975, 186.263"
+    },
+    {
+        "id": 11,
+        "nome": "Adenylosuccinate lyase",
+        "rec": "2QGA",
+        "rec_fld": "macromoleculas/comRedocking/2QGA/2QGA_A.maps.fld",
+        "ligante_original": "AMP",
+        "rmsd_redoking": null,
+        "energia_orinal": null,
+        "gridsize": "50, 50, 50",
+        "gridcenter": "18.778, 18.41, 5.283"
+    },
+    {
+        "id": 12,
+        "nome": "Farnesyl pyrophosphate synthase, putative",
+        "rec": "3EZ3",
+        "rec_fld": "macromoleculas/comRedocking/3EZ3/3EZ3_A.maps.fld",
+        "ligante_original": "ZOL",
+        "rmsd_redoking": null,
+        "energia_orinal": null,
+        "gridsize": "40, 40, 40",
+        "gridcenter": "-17.843, 8.18, 19.753"
+    },
+    {
+        "id": 13,
+        "nome": "Glycylpeptide N-Tetradecanoyltransferase",
+        "rec": "4CAE",
+        "rec_fld": "macromoleculas/comRedocking/4CAE/4CAE_A.maps.fld",
+        "ligante_original": "3F3",
+        "rmsd_redoking": null,
+        "energia_orinal": null,
+        "gridsize": "50, 50, 50",
+        "gridcenter": "23.018, 43.381, 63.095"
+    },
+    {
+        "id": 14,
+        "nome": "Hypoxanthine phosphoribosyltransferase",
+        "rec": "6BO7",
+        "rec_fld": "macromoleculas/comRedocking/6BO7/6BO7_A.maps.fld",
+        "ligante_original": "YPG",
+        "rmsd_redoking": null,
+        "energia_orinal": null,
+        "gridsize": "50, 50, 50",
+        "gridcenter": "-0.002, -20.608, -60.972"
+    },
+    {
+        "id": 15,
+        "nome": "diidropteroato sintase (DHPS)",
+        "rec": "5Z79_DHPS",
+        "rec_fld": "macromoleculas/comRedocking/5Z79_DHPS/5Z79_DHPS_A.maps.fld",
+        "ligante_original": "HH2",
+        "rmsd_redoking": null,
+        "energia_orinal": null,
+        "gridsize": "56, 58, 58",
+        "gridcenter": "-40.4, 24.6, -21.8"
+    },
+    {
+        "id": 16,
+        "nome": "6-hidroximetil-7,8-di-hidropterina pirofosfoquinase (HPPK)",
+        "rec": "5Z79_HPPK",
+        "rec_fld": "macromoleculas/comRedocking/5Z79_HPPK/5Z79_HPPK_A.maps.fld",
+        "ligante_original": "PE0",
+        "rmsd_redoking": null,
+        "energia_orinal": null,
+        "gridsize": "60, 58, 52",
+        "gridcenter": "-44.7, 30.2, 19.3"
+    },
+    {
+        "id": 17,
+        "nome": "Protease asp\u00e1rtica PM5",
+        "rec": "4ZL4",
+        "rec_fld": "macromoleculas/comRedocking/4ZL4/4ZL4_A.maps.fld",
+        "ligante_original": "4PK",
+        "rmsd_redoking": null,
+        "energia_orinal": null,
+        "gridsize": "50, 68, 64",
+        "gridcenter": "-3.0, 97.6, 42.6"
+    },
+    {
+        "id": 18,
+        "nome": "DIIDROFOLATO REDUTRASETIMIDILATO SINTASE",
+        "rec": "2BL9",
+        "rec_fld": "macromoleculas/comRedocking/2BL9/2BL9_A.maps.fld",
+        "ligante_original": "NDP",
+        "rmsd_redoking": null,
+        "energia_orinal": null,
+        "gridsize": "40, 40, 48",
+        "gridcenter": "89.7, 12.6, 34.2"
+    },
+    {
+        "id": 19,
+        "nome": "Orotidina 5-monofosfato descarboxilase",
+        "rec": "2FFC",
+        "rec_fld": "macromoleculas/comRedocking/2FFC/2FFC_A.maps.fld",
+        "ligante_original": "U5P",
+        "rmsd_redoking": null,
+        "energia_orinal": null,
+        "gridsize": "48, 48, 48",
+        "gridcenter": "12.1, 8.1, 8.0"
+    },
+    {
+        "id": 20,
+        "nome": "Fosfoetanolamina N-metiltransferase, putativa",
+        "rec": "4MWZ",
+        "rec_fld": "macromoleculas/comRedocking/4MWZ/4MWZ_A.maps.fld",
+        "ligante_original": "CQA",
+        "rmsd_redoking": null,
+        "energia_orinal": null,
+        "gridsize": "40, 40, 40",
+        "gridcenter": "-28.7, -11.0, -50.3"
+    }
+]

@@ -1,10 +1,10 @@
 // src/services/authService.ts
-import axios from 'axios';
+import api from './api';
 
 // Função para autenticar o usuário
 export const authenticateUser = async (email: string, password: string) => {
   try {
-    const response = await axios.post('/api/authenticate', {  // Usar o proxy com a rota definida
+    const response = await api.post('/auth/login', {
       email,
       password,
     });

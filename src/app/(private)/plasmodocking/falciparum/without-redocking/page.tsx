@@ -2,7 +2,7 @@
 import React, { useState, ChangeEvent, FormEvent } from "react";
 import Alert from '@/components/plasmodocking/Alerts/Alert';
 import { useTranslations } from 'next-intl';
-import { useAuthStore } from "@/store/auth-store";
+import { useAuthStore } from "@/store/auth";
 import axios from "axios";
 import Footer from "@/components/plasmodocking/Footer/Footer";
 
@@ -17,15 +17,14 @@ interface AlertType {
 }
 
 export default function PlasmoDockigWithoutRedocking() {
-  const { user } = useAuthStore();
+  const { userProfile } = useAuthStore();
 
 
   const [formData, setFormData] = useState<FormData>({ nome: '', arquivo: null });
   const [isLoading, setIsLoading] = useState(false);
   const [alert, setAlert] = useState<AlertType | null>(null);
 
-  const userName = user?.username ?? 'Unknown User'; // Substitua por uma lógica adequada
-  const emailUser = user?.email ?? 'user@example.com'; // Substitua por uma lógica adequada
+  const userName = userProfile?.username ?? 'Unknown User'; // Substitua por uma lógica adequada
   const t = useTranslations('Plasmodocking');
 
   const showAlert = (type: 'success' | 'error', message: string) => {
@@ -57,7 +56,6 @@ export default function PlasmoDockigWithoutRedocking() {
     data.append('username', userName);
     data.append('type', "falciparum");
     data.append('redocking', "false");
-    data.append('email_user', emailUser)
 
     try {
       const response = await axios.post('/api/process-plasmodocking', data);

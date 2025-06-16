@@ -1,8 +1,13 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 'use client'
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useAuthStore } from '@/store/auth-store';
 import axios from 'axios';
 import Footer from '@/components/plasmodocking/Footer/Footer';
+import { useGetProcessProcessProcessIdGet } from '@/api/generate/process/process';
+import { ProcessItem, ResultadoFinal } from '../dashboard/page';
+import { useSearchParams } from 'next/navigation';
 
 interface ResultadoFinalItem {
   receptor_name: string;
@@ -21,44 +26,34 @@ interface Ligante {
 }
 
 export default function Table() {
-  const {  user } = useAuthStore();
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [id, setId] = useState<string>('');
-  const [resultadoFinal, setResultadoFinal] = useState<ResultadoFinalItem[] | null>(null);
+  const { user } = useAuthStore();
+  const searchParams = useSearchParams()
+  const processId = searchParams.get('id') ?? ''
+  const { isLoading, isError, data } = useGetProcessProcessProcessIdGet(processId)
 
-  useEffect(() => {
-    if (user) {
-      const urlParams = new URLSearchParams(window.location.search);
-      const idFromUrl = urlParams.get('id');
+  const process = useMemo(() => data ?? undefined, [data])
 
-      setId(idFromUrl ?? '');
-
-      if (idFromUrl) {
-        axios.get(`/api/get_resultado/${idFromUrl}`)
-          .then((response) => {
-            try {
-              const json: ResultadoFinalItem[] = JSON.parse(response.data.dados.resultado_final);
-              setResultadoFinal(json);
-            } catch (error) {
-              console.error('Erro ao analisar JSON:', error);
-            }
-          })
-          .catch((error) => {
-            console.error('Erro ao buscar o item:', error);
-          });
-      }
+  const resultadoFinal = useMemo<ResultadoFinal[]>(() => {
+    if (!process) return []
+    try {
+      const parsed = process.resultado_final
+      return Array.isArray(parsed) ? parsed : [parsed]
+    } catch (e) {
+      console.error('Erro ao fazer parse de resultado_final:', e)
+      return []
     }
-  }, [user]);
+  }, [process])
+
 
   return (
     <div className="">
       <div className='px-10 mt-16 bg-white w-auto mx-16  lg:h-[80vh] overflow-y-scroll border p-4 rounded-lg'>
         {resultadoFinal &&
           <div className=''>
-            {resultadoFinal.map((item, index) => (
+            {resultadoFinal.map((item:any, index) => (
               <div key={index}>
                 <ul className='border-b-2 border-indigo-900 py-0.5 font-semibold flex flex-col items-center'>
-                  {item.rmsd_redocking ? 
+                  {item.rmsd_redocking ?
                     <li key={0} className=''>Receptor: {item.receptor_name} | Ligante: {item.ligante_original} | RMSD Redocking: {item.rmsd_redocking} A | Energia: {item.energia_original} kcal/mol | Gridsize: {item.grid_size} | Gridcenter: {item.grid_center}</li>
                     :
                     <li key={0} className=''>Receptor: {item.receptor_name} | Gridsize: {item.grid_size} | Gridcenter: {item.grid_center}</li>
@@ -74,7 +69,7 @@ export default function Table() {
                       </tr>
                     </thead>
                     <tbody>
-                      {item.ligantes.map((ligante, innerIndex) => (
+                      {item.ligantes.map((ligante: { ligante_name: string | number | bigint | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<React.AwaitedReactNode> | null | undefined; ligante_energia: string | number | bigint | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<React.AwaitedReactNode> | null | undefined; run: string | number | bigint | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<React.AwaitedReactNode> | null | undefined; }, innerIndex: React.Key | null | undefined) => (
                         <tr className="bg-white border-b" key={innerIndex}>
                           <td className="px-6 py-2">{ligante.ligante_name}</td>
                           <td className="px-6 py-2">{ligante.ligante_energia}</td>
@@ -84,7 +79,7 @@ export default function Table() {
                     </tbody>
                   </table>
                 </div>
-                <br/><br/><br/>
+                <br /><br /><br />
               </div>
             ))}
           </div>

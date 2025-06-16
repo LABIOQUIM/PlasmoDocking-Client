@@ -56,7 +56,7 @@ export default async function RootLayout({
               {children}
             </div>
             {/* <Footer /> */}
-            <Analytics />
+            {process.env.NODE_ENV === 'production' && <Analytics />}
           </NextIntlClientProvider>
         </ReactQueryProvider>
       </body>

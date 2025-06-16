@@ -11,7 +11,7 @@ interface PrivateLayoutProps {
 
 const PrivateLayout = ({ children }: PrivateLayoutProps) => {
   return (
-    <AuthWrapper>
+    <div>
       <div className={cn('min-h-screen bg-background font-sans antialiased')}>
         <div className="h-screen flex flex-col">
           <div className="flex flex-1 lg:justify-center lg:items-center md:justify-start md:items-start mt-12 lg:mt-0">
@@ -19,8 +19,9 @@ const PrivateLayout = ({ children }: PrivateLayoutProps) => {
           </div>
         </div>
       </div>
-      <Analytics />
-    </AuthWrapper>
+      {process.env.NODE_ENV === 'production' && <Analytics />}
+
+    </div>
   );
 };
 

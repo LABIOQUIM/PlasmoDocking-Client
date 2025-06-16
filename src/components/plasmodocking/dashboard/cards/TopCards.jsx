@@ -15,7 +15,7 @@ const TopCards = ({ recOptions, rec, change, receptorData }) => {
           value={rec || ''}
           onChange={change}
         >
-          {recOptions.map((resultado, index) => (
+          {recOptions?.map((resultado, index) => (
             <option key={index} value={resultado.receptor_name}>
               {resultado.receptor_name}
             </option>
