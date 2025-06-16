@@ -369,7 +369,7 @@ const MacromoleculesManager = () => {
                                             <th className="text-left py-4 px-6 font-bold text-gray-700 uppercase tracking-wide">Receptor</th>
                                             <th className="text-left py-4 px-6 font-bold text-gray-700 uppercase tracking-wide">Tipo</th>
                                             <th className="text-left py-4 px-6 font-bold text-gray-700 uppercase tracking-wide">Redocking</th>
-                                            <th className="text-left py-4 px-6 font-bold text-gray-700 uppercase tracking-wide">RMSD</th>
+                                            <th className="text-left py-4 px-6 font-bold text-gray-700 uppercase tracking-wide">Ligante Original</th>
                                             <th className="text-left py-4 px-6 font-bold text-gray-700 uppercase tracking-wide">Energia</th>
                                             <th className="text-left py-4 px-6 font-bold text-gray-700 uppercase tracking-wide">Criado em</th>
                                             <th className="text-left py-4 px-6 font-bold text-gray-700 uppercase tracking-wide">Ações</th>
@@ -400,7 +400,7 @@ const MacromoleculesManager = () => {
                                                     )}
                                                 </td>
                                                 <td className="py-4 px-6 text-gray-600">
-                                                    {macro.rmsd_redocking || '-'}
+                                                    {macro.ligante_original || '-'}
                                                 </td>
                                                 <td className="py-4 px-6 text-gray-600">
                                                     {macro.energia_original || '-'}
