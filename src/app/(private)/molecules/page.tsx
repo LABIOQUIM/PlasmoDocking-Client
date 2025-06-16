@@ -9,23 +9,36 @@ import {
 } from 'lucide-react';
 import { useCreateMacromoleculeMacromoleculesPost, useDeleteMacromoleculeMacromoleculesMacromoleculeIdDelete, useGetMacromoleculesMacromoleculesGet } from '@/api/generate/macromolecules/macromolecules';
 
-// Componente para gerenciar macromoléculas
-// 
-// DEBUGGING: Se a criação não estiver funcionando:
-// 1. Abra o Developer Tools (F12) e vá para a aba Console
-// 2. Clique no botão "Debug" no modal para ver os dados do formulário
-// 3. Tente criar uma macromolécula e observe os logs no console
-// 4. Verifique se há erros na aba Network do Developer Tools
-// 5. O código tenta 3 métodos diferentes de envio automáticamente
-//
-// TODO: Para implementar filtros e paginação, pode ser necessário:
-// 1. Usar hooks parametrizados como useGetMacromoleculesMacromoleculesGet({ page, perPage, ...filters })
-// 2. Ou criar estados para os filtros e refazer a query quando mudarem
-// 3. Verificar a documentação da API gerada para ver os parâmetros disponíveis
-
 const MacromoleculesManager = () => {
-    // Hooks da API
-    const { data: apiResponse, isLoading, refetch } = useGetMacromoleculesMacromoleculesGet();
+    // Estados para parâmetros da query
+    const [queryParams, setQueryParams] = useState({
+        page: 1,
+        perPage: 10,
+        nome: "",
+        rec: "",
+        type: "",
+        redocking: undefined as boolean | undefined,
+    });
+
+    // Estados para filtros do formulário (separados da query)
+    const [filterForm, setFilterForm] = useState({
+        nome: '',
+        rec: '',
+        type: '',
+        redocking: '',
+    });
+
+    // Hook da API com parâmetros dinâmicos
+    const { data: apiResponse, isLoading, refetch } = useGetMacromoleculesMacromoleculesGet({
+        page: queryParams.page,
+        perPage: queryParams.perPage,
+        nome: queryParams.nome || undefined,
+        rec: queryParams.rec || undefined,
+        // @ts-expect-error
+        type: queryParams.type || undefined,
+        redocking: queryParams.redocking,
+    });
+
     const { mutateAsync: createMacromolecule, isPending: createLoading } = useCreateMacromoleculeMacromoleculesPost();
     const { mutateAsync: deleteMacromolecule, isPending: deleteLoading } = useDeleteMacromoleculeMacromoleculesMacromoleculeIdDelete();
 
@@ -33,6 +46,7 @@ const MacromoleculesManager = () => {
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [showFilters, setShowFilters] = useState(false);
     const [deletingId, setDeletingId] = useState<string | null>(null);
+
     // Estados de paginação (extraídos da resposta da API)
     const macromolecules = apiResponse?.data || [];
     const pagination = apiResponse?.meta || {
@@ -41,18 +55,6 @@ const MacromoleculesManager = () => {
         currentPage: 1,
         perPage: 10
     };
-
-    // Estados de filtros
-    const [filters, setFilters] = useState({
-        nome: '',
-        rec: '',
-        type: '',
-        redocking: '',
-        rmsd_redocking: '',
-        energia_original: '',
-        created_before: '',
-        created_after: ''
-    });
 
     // Estados do formulário
     const [formData, setFormData] = useState({
@@ -66,8 +68,64 @@ const MacromoleculesManager = () => {
     });
 
     const [formErrors, setFormErrors] = useState({});
+    const [successMessage, setSuccessMessage] = useState('');
 
-    // Criar macromolécula
+    // Função para mudar página
+    const handlePageChange = (newPage: number) => {
+        if (newPage >= 1 && newPage <= pagination.lastPage) {
+            setQueryParams(prev => ({
+                ...prev,
+                page: newPage
+            }));
+        }
+    };
+
+    // Função para aplicar filtros
+    const applyFilters = () => {
+        const newParams = {
+            ...queryParams,
+            page: 1, // Reset para primeira página ao filtrar
+            nome: filterForm.nome,
+            rec: filterForm.rec,
+            type: filterForm.type,
+            redocking: filterForm.redocking ?
+                (filterForm.redocking === 'true' ? true : filterForm.redocking === 'false' ? false : undefined)
+                : undefined,
+        };
+
+        setQueryParams(newParams);
+        setShowFilters(false);
+    };
+
+    // Função para limpar filtros
+    const clearFilters = () => {
+        const clearedForm = {
+            nome: '',
+            rec: '',
+            type: '',
+            redocking: '',
+        };
+
+        setFilterForm(clearedForm);
+        setQueryParams(prev => ({
+            ...prev,
+            page: 1,
+            nome: "",
+            rec: "",
+            type: "",
+            redocking: undefined,
+        }));
+    };
+
+    // Função para mudar itens por página
+    const handlePerPageChange = (newPerPage: number) => {
+        setQueryParams(prev => ({
+            ...prev,
+            page: 1, // Reset para primeira página
+            perPage: newPerPage
+        }));
+    };
+
     const handleCreate = async () => {
         setFormErrors({});
 
@@ -114,12 +172,14 @@ const MacromoleculesManager = () => {
     };
 
     // Deletar macromolécula
-    const handleDelete = async (id: string | React.SetStateAction<null>, nome: string) => {
+    const handleDelete = async (id: string, nome: string) => {
         if (window.confirm(`Tem certeza que deseja deletar a macromolécula "${nome}"?`)) {
-            setDeletingId(id as string);
+            setDeletingId(id);
             try {
-                await deleteMacromolecule({ macromoleculeId: id as string });
-                refetch(); // Recarrega a lista
+                await deleteMacromolecule({ macromoleculeId: id });
+                setSuccessMessage('Macromolécula deletada com sucesso!');
+                refetch();
+                setTimeout(() => setSuccessMessage(''), 3000);
             } catch (error) {
                 alert('Erro ao deletar macromolécula');
             } finally {
@@ -128,30 +188,24 @@ const MacromoleculesManager = () => {
         }
     };
 
-    // Aplicar filtros (implementar conforme necessário com a API)
-    const applyFilters = () => {
-        // TODO: Implementar filtros conforme API
-        refetch();
-        setShowFilters(false);
-    };
-
-    // Limpar filtros
-    const clearFilters = () => {
-        setFilters({
-            nome: '',
-            rec: '',
-            type: '',
-            redocking: '',
-            rmsd_redocking: '',
-            energia_original: '',
-            created_before: '',
-            created_after: ''
-        });
-    };
-
     // Formatação
     const formatDate = (dateString: string | number | Date) => {
         return new Date(dateString).toLocaleString('pt-BR');
+    };
+
+    // Reset modal
+    const resetModal = () => {
+        setShowCreateModal(false);
+        setFormErrors({});
+        setFormData({
+            nome: '',
+            type: 'falciparum',
+            redocking: false,
+            file: null,
+            ligante_original: '',
+            rmsd_redocking: '',
+            energia_original: ''
+        });
     };
 
     return (
@@ -190,6 +244,16 @@ const MacromoleculesManager = () => {
             </div>
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                {/* Mensagem de Sucesso */}
+                {successMessage && (
+                    <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+                        <div className="flex items-center space-x-2">
+                            <CheckCircle className="w-5 h-5 text-green-500" />
+                            <p className="text-green-700 font-medium">{successMessage}</p>
+                        </div>
+                    </div>
+                )}
+
                 {/* Painel de Filtros */}
                 {showFilters && (
                     <div className="bg-white/70 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-6 mb-8">
@@ -199,8 +263,8 @@ const MacromoleculesManager = () => {
                                 <div className="block text-sm font-medium text-gray-700 mb-2">Nome</div>
                                 <input
                                     type="text"
-                                    value={filters.nome}
-                                    onChange={(e) => setFilters(prev => ({ ...prev, nome: e.target.value }))}
+                                    value={filterForm.nome}
+                                    onChange={(e) => setFilterForm(prev => ({ ...prev, nome: e.target.value }))}
                                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                                     placeholder="Digite o nome..."
                                 />
@@ -209,8 +273,8 @@ const MacromoleculesManager = () => {
                                 <div className="block text-sm font-medium text-gray-700 mb-2">Receptor</div>
                                 <input
                                     type="text"
-                                    value={filters.rec}
-                                    onChange={(e) => setFilters(prev => ({ ...prev, rec: e.target.value }))}
+                                    value={filterForm.rec}
+                                    onChange={(e) => setFilterForm(prev => ({ ...prev, rec: e.target.value }))}
                                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                                     placeholder="Digite o receptor..."
                                 />
@@ -218,8 +282,8 @@ const MacromoleculesManager = () => {
                             <div>
                                 <div className="block text-sm font-medium text-gray-700 mb-2">Tipo</div>
                                 <select
-                                    value={filters.type}
-                                    onChange={(e) => setFilters(prev => ({ ...prev, type: e.target.value }))}
+                                    value={filterForm.type}
+                                    onChange={(e) => setFilterForm(prev => ({ ...prev, type: e.target.value }))}
                                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                                 >
                                     <option value="">Todos</option>
@@ -231,8 +295,8 @@ const MacromoleculesManager = () => {
                             <div>
                                 <div className="block text-sm font-medium text-gray-700 mb-2">Redocking</div>
                                 <select
-                                    value={filters.redocking}
-                                    onChange={(e) => setFilters(prev => ({ ...prev, redocking: e.target.value }))}
+                                    value={filterForm.redocking}
+                                    onChange={(e) => setFilterForm(prev => ({ ...prev, redocking: e.target.value }))}
                                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                                 >
                                     <option value="">Todos</option>
@@ -264,13 +328,30 @@ const MacromoleculesManager = () => {
                         <h2 className="text-2xl font-bold text-gray-900">
                             Macromoléculas ({pagination.total})
                         </h2>
-                        <button
-                            onClick={() => refetch()}
-                            className="p-2 text-gray-500 hover:text-gray-700 transition-colors"
-                            disabled={isLoading}
-                        >
-                            <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
-                        </button>
+                        <div className="flex items-center space-x-4">
+                            {/* Seletor de itens por página */}
+                            <div className="flex items-center space-x-2">
+                                <span className="text-sm text-gray-600">Itens por página:</span>
+                                <select
+                                    value={queryParams.perPage}
+                                    onChange={(e) => handlePerPageChange(Number(e.target.value))}
+                                    className="px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                >
+                                    <option value={5}>5</option>
+                                    <option value={10}>10</option>
+                                    <option value={20}>20</option>
+                                    <option value={50}>50</option>
+                                </select>
+                            </div>
+
+                            <button
+                                onClick={() => refetch()}
+                                className="p-2 text-gray-500 hover:text-gray-700 transition-colors"
+                                disabled={isLoading}
+                            >
+                                <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
+                            </button>
+                        </div>
                     </div>
 
                     {isLoading ? (
@@ -353,31 +434,49 @@ const MacromoleculesManager = () => {
                             {pagination.lastPage > 1 && (
                                 <div className="flex items-center justify-between mt-6">
                                     <div className="text-sm text-gray-600">
-                                        Página {pagination.currentPage} de {pagination.lastPage}
+                                        Mostrando {((pagination.currentPage - 1) * pagination.perPage) + 1} a {Math.min(pagination.currentPage * pagination.perPage, pagination.total)} de {pagination.total} resultados
                                     </div>
                                     <div className="flex items-center space-x-2">
                                         <button
-                                            onClick={() => {
-                                                // TODO: Implementar paginação com os hooks da API
-                                                // Talvez precise de um hook separado com parâmetros de página
-                                                console.log('Página anterior');
-                                            }}
+                                            onClick={() => handlePageChange(pagination.currentPage - 1)}
                                             disabled={pagination.currentPage === 1}
-                                            className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                                            className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                                         >
                                             <ChevronLeft className="w-4 h-4" />
                                         </button>
-                                        <span className="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-lg font-medium">
-                                            {pagination.currentPage}
-                                        </span>
+
+                                        {/* Números das páginas */}
+                                        <div className="flex items-center space-x-1">
+                                            {Array.from({ length: Math.min(5, pagination.lastPage) }, (_, i) => {
+                                                let pageNum;
+                                                if (pagination.lastPage <= 5) {
+                                                    pageNum = i + 1;
+                                                } else {
+                                                    const start = Math.max(1, pagination.currentPage - 2);
+                                                    const end = Math.min(pagination.lastPage, start + 4);
+                                                    pageNum = start + i;
+                                                    if (pageNum > end) return null;
+                                                }
+
+                                                return (
+                                                    <button
+                                                        key={pageNum}
+                                                        onClick={() => handlePageChange(pageNum)}
+                                                        className={`px-3 py-1 rounded-lg font-medium transition-colors ${pageNum === pagination.currentPage
+                                                                ? 'bg-indigo-600 text-white'
+                                                                : 'text-gray-700 hover:bg-gray-100'
+                                                            }`}
+                                                    >
+                                                        {pageNum}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+
                                         <button
-                                            onClick={() => {
-                                                // TODO: Implementar paginação com os hooks da API
-                                                // Talvez precise de um hook separado com parâmetros de página
-                                                console.log('Próxima página');
-                                            }}
+                                            onClick={() => handlePageChange(pagination.currentPage + 1)}
                                             disabled={pagination.currentPage === pagination.lastPage}
-                                            className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                                            className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                                         >
                                             <ChevronRight className="w-4 h-4" />
                                         </button>
@@ -402,7 +501,7 @@ const MacromoleculesManager = () => {
                                     <span>Nova Macromolécula</span>
                                 </h3>
                                 <button
-                                    onClick={() => setShowCreateModal(false)}
+                                    onClick={resetModal}
                                     className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
                                 >
                                     <X className="w-6 h-6" />
@@ -476,24 +575,33 @@ const MacromoleculesManager = () => {
                                         <input
                                             type="file"
                                             accept=".zip"
-                                            // @ts-expect-error
-                                            onChange={(e) => setFormData(prev => ({ ...prev, file: e.target.files[0] }))}
+                                            onChange={(e) => {
+                                                const file = e.target.files?.[0];
+                                                // @ts-expect-error
+                                                setFormData(prev => ({ ...prev, file: file || null }));
+
+                                            }}
                                             className="hidden"
                                             id="fileInput"
                                         />
                                         <div
                                             className="cursor-pointer"
-                                            // @ts-expect-error
-                                            onClick={() => document.getElementById('fileInput').click()}
+                                            onClick={() => document.getElementById('fileInput')?.click()}
                                         >
                                             <span className="text-indigo-600 font-medium">Clique para selecionar</span>
                                             <span className="text-gray-500"> ou arraste o arquivo ZIP aqui</span>
                                         </div>
                                         {formData.file && (
-                                            <p className="text-sm text-gray-600 mt-2">
-                                                {/* @ts-expect-error */}
-                                                Arquivo selecionado: {formData.file.name}
-                                            </p>
+                                            <div className="mt-2">
+                                                <p className="text-sm text-gray-600">
+                                                    {/* @ts-expect-error */}
+                                                    Arquivo selecionado: {formData.file.name}
+                                                </p>
+                                                <p className="text-xs text-gray-500">
+                                                    {/* @ts-expect-error */}
+                                                    Tamanho: {(formData.file.size / 1024 / 1024).toFixed(2)} MB
+                                                </p>
+                                            </div>
                                         )}
                                     </div>
                                     {/* @ts-expect-error */}
@@ -566,7 +674,7 @@ const MacromoleculesManager = () => {
 
                             <div className="flex items-center justify-end space-x-4 mt-8">
                                 <button
-                                    onClick={() => setShowCreateModal(false)}
+                                    onClick={resetModal}
                                     className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
                                 >
                                     Cancelar

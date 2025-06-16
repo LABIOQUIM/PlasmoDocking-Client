@@ -44,6 +44,7 @@
     "recharts": "^2.13.0",
     "tailwind-merge": "^2.5.4",
     "tailwindcss-animate": "^1.0.7",
+    "use-debounce": "^10.0.5",
     "zod": "^3.25.64",
     "zustand": "^5.0.0"
   },
