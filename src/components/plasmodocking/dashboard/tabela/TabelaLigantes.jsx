@@ -16,13 +16,13 @@ const TabelaLigantes = ({ ligantes, user, name_process, macromolecula }) => {
         {ligantes && ligantes.length > 0 ? (
           <ul>
             {ligantes.map((ligante, id) => (
-              <Link
-                key={id}
-                target="_blank"
-                href={`https://plasmodocking.earthdoor.cc/Plasmodocking/back/view3d/${user}/${name_process}/${macromolecula}/${ligante.ligante_name}`}
-              >
+              // <Link
+              //   key={id}
+              //   target="_blank"
+              //   href={`https://plasmodocking.earthdoor.cc/Plasmodocking/back/view3d/${user}/${name_process}/${macromolecula}/${ligante.ligante_name}`}
+              // >
               <>
-                <li className='bg-gray-50 hover:bg-gray-100 w-full justify-between rounded-lg my-2 p-2 flex items-center cursor-pointer'>
+                <li className='bg-gray-50 w-full justify-between rounded-lg my-2 p-2 flex items-center'>
                   <div className='flex flex-row'>
                     <div className='bg-purple-100 rounded-lg p-2'>
                       <TbHexagonLetterL size={25} className='text-purple-800' />
@@ -40,7 +40,7 @@ const TabelaLigantes = ({ ligantes, user, name_process, macromolecula }) => {
                   </div>
                 </li>
               </>
-              </Link>
+              // </Link>
             ))}
           </ul>
         ) : (

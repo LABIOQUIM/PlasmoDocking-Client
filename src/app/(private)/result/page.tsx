@@ -2,7 +2,6 @@
 
 import React from 'react'
 import Link from 'next/link'
-import axios from 'axios'
 import { useLocale, useTranslations } from 'next-intl'
 import { TrashIcon, DownloadIcon } from '@radix-ui/react-icons'
 import {
@@ -27,6 +26,7 @@ import {
   useDeleteProcessProcessProcessIdDelete,
   useListProcessesProcessGet,
 } from '@/api/generate/process/process'
+import api from '@/api/api'
 
 export default function Result() {
   const t = useTranslations('Result')
@@ -43,7 +43,7 @@ export default function Result() {
         await deleteProcess({ processId: id })
         await refetch()
       } else {
-        const res = await axios.get(`/api/api_download/${id}`, { responseType: 'blob' })
+        const res = await api.get(`/process/${id}/download`, { responseType: 'blob' })
         if (res.status === 200) {
           const blob = new Blob([res.data], { type: 'application/zip' })
           const url = window.URL.createObjectURL(blob)
