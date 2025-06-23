@@ -54,7 +54,7 @@ const TabelaLigantes = ({ ligantes, user, name_process, macromolecula }) => {
                   href={viewerUrl}
                 >
                   <>
-                    <li className={`bg-gray-50 w-full justify-between rounded-lg my-2 p-2 flex items-center ${canView ? 'cursor-pointer hover:bg-gray-100' : 'cursor-not-allowed opacity-50'} `}>
+                    <li className={`bg-gray-50 w-full justify-between rounded-lg my-2 p-2 flex items-center ${canView ? 'cursor-pointer hover:bg-gray-100' : ''} `}>
                       <div className='flex flex-row'>
                         <div className='bg-purple-100 rounded-lg p-2'>
                           <TbHexagonLetterL size={25} className='text-purple-800' />
