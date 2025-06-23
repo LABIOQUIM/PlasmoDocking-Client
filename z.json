@@ -1,98 +1,10 @@
-{
-    "json": {
-        "id": "519d0de4-537a-434b-86c8-d53242ec3bd3",
-        "nome": "rew",
-        "type": "falciparum",
-        "redocking": true,
-        "status": "CONCLUIDO",
-        "pathFileSDF": "process/6f7e20eb-b20b-42fe-85e8-5e79c3ab171d/rew/Conformer3D_COMPOUND_CID_2244.sdf",
-        "user_id": "6f7e20eb-b20b-42fe-85e8-5e79c3ab171d",
-        "created_at": "2025-06-16T22:34:59.337869Z",
-        "updated_at": "2025-06-16T22:35:04.886131Z",
-        "resultado_final": [
-            {
-                "ligantes": [
-                    {
-                        "run": 13,
-                        "ligante_name": "2244",
-                        "ligante_energia": -4.82
-                    }
-                ],
-                "n_ligands": 1,
-                "receptor_name": "7zgs",
-                "rmsd_redocking": "string",
-                "energia_original": "string",
-                "macromolecule_id": "36601089-9977-4d0f-90fc-3df6f2331bbd"
-            },
-            {
-                "ligantes": [
-                    {
-                        "run": 11,
-                        "ligante_name": "2244",
-                        "ligante_energia": -6.67
-                    }
-                ],
-                "n_ligands": 1,
-                "receptor_name": "4zcs",
-                "rmsd_redocking": "string",
-                "energia_original": "string",
-                "macromolecule_id": "f03e4f1f-3604-4ffb-865e-660e62953037"
-            },
-            {
-                "ligantes": [
-                    {
-                        "run": 9,
-                        "ligante_name": "2244",
-                        "ligante_energia": -7.51
-                    }
-                ],
-                "n_ligands": 1,
-                "receptor_name": "6r8g",
-                "rmsd_redocking": "string",
-                "energia_original": "string",
-                "macromolecule_id": "5a907d53-a79a-476a-9f4e-9ac756333227"
-            },
-            {
-                "ligantes": [
-                    {
-                        "run": 10,
-                        "ligante_name": "2244",
-                        "ligante_energia": -5.77
-                    }
-                ],
-                "n_ligands": 1,
-                "receptor_name": "5jaz",
-                "rmsd_redocking": "dsas",
-                "energia_original": "dsdasd",
-                "macromolecule_id": "0970446f-11d7-46ab-85ee-6cd3d8eb4e17"
-            },
-            {
-                "ligantes": [
-                    {
-                        "run": 15,
-                        "ligante_name": "2244",
-                        "ligante_energia": -7.57
-                    }
-                ],
-                "n_ligands": 1,
-                "receptor_name": "7mxy",
-                "rmsd_redocking": "",
-                "energia_original": "sda",
-                "macromolecule_id": "c145a88f-9219-44d3-9308-6ddd1533c674"
-            },
-            {
-                "ligantes": [
-                    {
-                        "error": "Arquivo DLG não encontrado: /app/process/6f7e20eb-b20b-42fe-85e8-5e79c3ab171d/rew/arquivos_dlgs/8a0cbf6e-6088-49c3-918c-65c5d01e3b4b/2244_5tsq.xml",
-                        "ligante_name": "2244"
-                    }
-                ],
-                "n_ligands": 1,
-                "receptor_name": "5tsq",
-                "rmsd_redocking": "",
-                "energia_original": "fs",
-                "macromolecule_id": "8a0cbf6e-6088-49c3-918c-65c5d01e3b4b"
-            }
-        ]
+ligantes:
+[
+    {
+        "run": 3,
+        "fld_path": "/app/macromolecules/falciparum/withRedocking/3qgt/3qgt_A.maps.fld",
+        "gbest_path": "/app/process/6f7e20eb-b20b-42fe-85e8-5e79c3ab171d/dsadq2we21/gbest_pdb/dsadq2we21/e61022eb-da56-48d3-909a-45c8f076080b/2244_3qgt-best.pdb",
+        "ligante_name": "2244",
+        "ligante_energia": -7.16
     }
-}
+]

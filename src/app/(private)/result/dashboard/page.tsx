@@ -21,9 +21,13 @@ export interface Ligante {
 export interface ResultadoFinal {
   macromolecule_id: string
   receptor_name: string
+  molecule_name: string
   n_ligands: number
   ligantes: Ligante[]
   energia_original?: string
+  ligante_original?: string
+  grid_size?: string
+  grid_center?: string
 }
 
 export interface ProcessItem {
@@ -56,18 +60,38 @@ export default function Dashboard() {
     }
   }, [process])
 
-  const [selectedReceptor, setSelectedReceptor] = useState<string>('')
+  // Estado agora armazena a chave única (receptor_name|molecule_name)
+  const [selectedReceptorKey, setSelectedReceptorKey] = useState<string>('')
 
+  // Função para criar chave única
+  const createUniqueKey = (item: ResultadoFinal) => {
+    return `${item.receptor_name}|${item.molecule_name?.trim() || ''}`
+  }
+
+  // Função para extrair receptor_name da chave única
+  const extractReceptorName = (uniqueKey: string) => {
+    return uniqueKey ? uniqueKey.split('|')[0] : ''
+  }
+
+  // Inicializar com o primeiro receptor quando os dados carregarem
   useEffect(() => {
-    if (resultados.length && !selectedReceptor) {
-      setSelectedReceptor(resultados[0].receptor_name)
+    if (resultados.length && !selectedReceptorKey) {
+      const firstKey = createUniqueKey(resultados[0])
+      setSelectedReceptorKey(firstKey)
     }
-  }, [resultados, selectedReceptor])
+    console.log('Selected receptor key:', selectedReceptorKey)
+  }, [resultados, selectedReceptorKey])
 
-  const receptorData = useMemo<ResultadoFinal | undefined>(() =>
-    resultados.find(r => r.receptor_name === selectedReceptor),
-    [resultados, selectedReceptor]
-  )
+  // Encontrar o receptor baseado na chave única
+  const receptorData = useMemo<ResultadoFinal | undefined>(() => {
+    if (!selectedReceptorKey) return undefined
+    
+    const [receptorName, moleculeName] = selectedReceptorKey.split('|')
+    return resultados.find(r => 
+      r.receptor_name === receptorName && 
+      (r.molecule_name?.trim() || '') === moleculeName
+    )
+  }, [resultados, selectedReceptorKey])
 
   const liganteNames = useMemo(() =>
     receptorData?.ligantes.map(l => l.ligante_name) ?? [], [receptorData]
@@ -82,6 +106,12 @@ export default function Dashboard() {
       ? parseFloat(receptorData.energia_original ?? receptorData.ligantes?.[0]?.ligante_energia ?? '0')
       : undefined, [receptorData]
   )
+
+  // Handler para mudança de receptor
+  const handleReceptorChange = (e: { target: { value: string } }) => {
+    const uniqueKey = e.target.value
+    setSelectedReceptorKey(uniqueKey)
+  }
 
   if (isLoading) {
     return (
@@ -111,14 +141,14 @@ export default function Dashboard() {
 
       <TopCards
         recOptions={resultados}
-        rec={selectedReceptor}
-        change={(e: { target: { value: React.SetStateAction<string> } }) => setSelectedReceptor(e.target.value)}
+        rec={selectedReceptorKey}
+        change={handleReceptorChange}
         receptorData={receptorData}
       />
 
       <section className="flex flex-col lg:flex-row gap-4 mt-6">
         <BarChart
-          key={selectedReceptor}
+          key={selectedReceptorKey}
           liganteNames={liganteNames}
           liganteEnergias={liganteEnergias}
           energiaRedocking={energiaRedocking}
@@ -126,7 +156,7 @@ export default function Dashboard() {
         <TabelaLigantes
           user={user?.username}
           name_process={process.nome}
-          macromolecula={selectedReceptor}
+          macromolecula={extractReceptorName(selectedReceptorKey)}
           ligantes={receptorData?.ligantes ?? []}
         />
       </section>
