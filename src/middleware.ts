@@ -2,7 +2,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import jwt from "jsonwebtoken"
 
-export const TOKEN_KEY = "access-token"
+export const TOKEN_KEY = "access-token-plasmodocking"
 
 // Rotas que podem ser acessadas sem autenticação
 const PUBLIC_ROUTES = ["/", "/about"]
@@ -34,12 +34,14 @@ export async function middleware(request: NextRequest) {
 
   // Verificar se o token é válido
   const isAuthenticated = token && !isTokenExpired(token)
+  console.log(isAuthenticated);
+  
 
   // Se o usuário está autenticado
-  if (isAuthenticated) {
+  if (isAuthenticated || token) {
     // Se tentar acessar páginas de auth, redirecionar para dashboard
     if (AUTH_ROUTES.includes(pathname)) {
-      return NextResponse.redirect(new URL("/plasmodocking/falciparum/with-redocking", request.url))
+      return NextResponse.redirect(new URL("/", request.url))
     }
     
     // Permitir acesso a todas as outras páginas
