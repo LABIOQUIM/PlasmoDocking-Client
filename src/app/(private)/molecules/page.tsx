@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 "use client"
@@ -5,7 +6,7 @@ import React, { useState, useEffect } from 'react';
 import {
     Search, Plus, Trash2, Upload, Filter, ChevronLeft, ChevronRight,
     Atom, Calendar, FileText, Target, Zap, AlertCircle, CheckCircle,
-    X, Eye, Download, Loader, RefreshCw
+    X, Eye, Download, Loader, RefreshCw, Info
 } from 'lucide-react';
 import { useCreateMacromoleculeMacromoleculesPost, useDeleteMacromoleculeMacromoleculesMacromoleculeIdDelete, useGetMacromoleculesMacromoleculesGet } from '@/api/generate/macromolecules/macromolecules';
 
@@ -46,6 +47,10 @@ const MacromoleculesManager = () => {
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [showFilters, setShowFilters] = useState(false);
     const [deletingId, setDeletingId] = useState<string | null>(null);
+    
+    // Novo estado para o dialog de detalhes
+    const [showDetailsModal, setShowDetailsModal] = useState(false);
+    const [selectedMacromolecule, setSelectedMacromolecule] = useState<any>(null);
 
     // Estados de paginação (extraídos da resposta da API)
     const macromolecules = apiResponse?.data || [];
@@ -69,6 +74,18 @@ const MacromoleculesManager = () => {
 
     const [formErrors, setFormErrors] = useState({});
     const [successMessage, setSuccessMessage] = useState('');
+
+    // Função para abrir o modal de detalhes
+    const handleShowDetails = (macromolecule: any) => {
+        setSelectedMacromolecule(macromolecule);
+        setShowDetailsModal(true);
+    };
+
+    // Função para fechar o modal de detalhes
+    const closeDetailsModal = () => {
+        setShowDetailsModal(false);
+        setSelectedMacromolecule(null);
+    };
 
     // Função para mudar página
     const handlePageChange = (newPage: number) => {
@@ -361,7 +378,7 @@ const MacromoleculesManager = () => {
                         </div>
                     ) : (
                         <>
-                            <div className="overflow-x-auto">
+                            <div className="overflow-x-hidden">
                                 <table className="w-full">
                                     <thead>
                                         <tr className="border-b-2 border-gray-200">
@@ -377,7 +394,11 @@ const MacromoleculesManager = () => {
                                     </thead>
                                     <tbody>
                                         {macromolecules.map((macro) => (
-                                            <tr key={macro.id} className="border-b border-gray-100 hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-200">
+                                            <tr 
+                                                key={macro.id} 
+                                                className="border-b border-gray-100 hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-200 cursor-pointer"
+                                                onClick={() => handleShowDetails(macro)}
+                                            >
                                                 <td className="py-4 px-6 font-medium text-gray-900">{macro.nome}</td>
                                                 <td className="py-4 px-6">
                                                     <span className="px-3 py-1 bg-gradient-to-r from-blue-100 to-blue-200 text-blue-800 rounded-full text-sm font-medium">
@@ -411,7 +432,20 @@ const MacromoleculesManager = () => {
                                                 <td className="py-4 px-6">
                                                     <div className="flex items-center space-x-2">
                                                         <button
-                                                            onClick={() => handleDelete(macro.id, macro.nome)}
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                handleShowDetails(macro);
+                                                            }}
+                                                            className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                                            title="Ver detalhes"
+                                                        >
+                                                            <Eye className="w-4 h-4" />
+                                                        </button>
+                                                        <button
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                handleDelete(macro.id, macro.nome);
+                                                            }}
                                                             disabled={deletingId === macro.id}
                                                             className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
                                                             title="Deletar"
@@ -487,6 +521,183 @@ const MacromoleculesManager = () => {
                     )}
                 </div>
             </div>
+
+            {/* Modal de Detalhes */}
+            {showDetailsModal && selectedMacromolecule && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+                    <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                        <div className="p-6 border-b border-gray-200">
+                            <div className="flex items-center justify-between">
+                                <h3 className="text-2xl font-bold text-gray-900 flex items-center space-x-3">
+                                    <div className="p-2 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg">
+                                        <Info className="w-6 h-6 text-white" />
+                                    </div>
+                                    <span>Detalhes da Macromolécula</span>
+                                </h3>
+                                <button
+                                    onClick={closeDetailsModal}
+                                    className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
+                                >
+                                    <X className="w-6 h-6" />
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="p-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                {/* Informações Básicas */}
+                                <div className="space-y-4">
+                                    <h4 className="text-lg font-semibold text-gray-900 border-b border-gray-200 pb-2">
+                                        Informações Básicas
+                                    </h4>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-600">Nome</label>
+                                        <p className="text-gray-900 font-medium">{selectedMacromolecule.nome}</p>
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-600">Receptor</label>
+                                        <span className="inline-block px-3 py-1 bg-gradient-to-r from-blue-100 to-blue-200 text-blue-800 rounded-full text-sm font-medium">
+                                            {selectedMacromolecule.rec}
+                                        </span>
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-600">Tipo</label>
+                                        <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
+                                            selectedMacromolecule.type === 'falciparum' ? 'bg-red-100 text-red-800' :
+                                            selectedMacromolecule.type === 'vivax' ? 'bg-green-100 text-green-800' :
+                                            'bg-purple-100 text-purple-800'
+                                        }`}>
+                                            {selectedMacromolecule.type}
+                                        </span>
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-600">Redocking</label>
+                                        <div className="flex items-center space-x-2">
+                                            {selectedMacromolecule.redocking ? (
+                                                <>
+                                                    <CheckCircle className="w-5 h-5 text-green-500" />
+                                                    <span className="text-green-700 font-medium">Habilitado</span>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <X className="w-5 h-5 text-gray-400" />
+                                                    <span className="text-gray-600">Desabilitado</span>
+                                                </>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Configurações de Grid */}
+                                <div className="space-y-4">
+                                    <h4 className="text-lg font-semibold text-gray-900 border-b border-gray-200 pb-2">
+                                        Configurações de Grid
+                                    </h4>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-600">Grid Size</label>
+                                        <p className="text-gray-900 font-mono bg-gray-50 px-3 py-1 rounded">
+                                            {selectedMacromolecule.gridsize || 'Não informado'}
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-600">Grid Center</label>
+                                        <p className="text-gray-900 font-mono bg-gray-50 px-3 py-1 rounded">
+                                            {selectedMacromolecule.gridcenter || 'Não informado'}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                {/* Informações de Redocking */}
+                                {selectedMacromolecule.redocking && (
+                                    <div className="md:col-span-2 space-y-4">
+                                        <h4 className="text-lg font-semibold text-gray-900 border-b border-gray-200 pb-2">
+                                            Informações de Redocking
+                                        </h4>
+                                        
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                            <div>
+                                                <label className="block text-sm font-medium text-gray-600">Ligante Original</label>
+                                                <p className="text-gray-900 font-medium">
+                                                    {selectedMacromolecule.ligante_original || 'Não informado'}
+                                                </p>
+                                            </div>
+
+                                            <div>
+                                                <label className="block text-sm font-medium text-gray-600">RMSD Redocking</label>
+                                                <p className="text-gray-900 font-medium">
+                                                    {selectedMacromolecule.rmsd_redocking || 'Não informado'}
+                                                </p>
+                                            </div>
+
+                                            <div>
+                                                <label className="block text-sm font-medium text-gray-600">Energia Original</label>
+                                                <p className="text-gray-900 font-medium">
+                                                    {selectedMacromolecule.energia_original || 'Não informado'}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Informações de Sistema */}
+                                <div className="md:col-span-2 space-y-4">
+                                    <h4 className="text-lg font-semibold text-gray-900 border-b border-gray-200 pb-2">
+                                        Informações do Sistema
+                                    </h4>
+                                    
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-600">ID</label>
+                                            <p className="text-gray-900 font-mono text-sm bg-gray-50 px-3 py-1 rounded">
+                                                {selectedMacromolecule.id}
+                                            </p>
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-600">Criado em</label>
+                                            <p className="text-gray-900 font-medium">
+                                                {formatDate(selectedMacromolecule.created_at)}
+                                            </p>
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-600">Atualizado em</label>
+                                            <p className="text-gray-900 font-medium">
+                                                {formatDate(selectedMacromolecule.updated_at)}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="flex items-center justify-end space-x-4 mt-8 pt-6 border-t border-gray-200">
+                                <button
+                                    onClick={closeDetailsModal}
+                                    className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
+                                >
+                                    Fechar
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        closeDetailsModal();
+                                        handleDelete(selectedMacromolecule.id, selectedMacromolecule.nome);
+                                    }}
+                                    className="px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium flex items-center space-x-2"
+                                >
+                                    <Trash2 className="w-4 h-4" />
+                                    <span>Deletar</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Modal de Criação */}
             {showCreateModal && (
