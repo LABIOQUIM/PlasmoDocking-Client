@@ -15,9 +15,6 @@ const TopCards = ({ recOptions, rec, change, receptorData }) => {
     return uniqueKey ? uniqueKey.split('|')[0] : '';
   };
   
-  // Função para extrair molecule_name da chave única
-
-  
   // Função para criar label de exibição
   const createDisplayLabel = (item) => {
     const moleculeName = item.molecule_name.trim();
@@ -26,6 +23,11 @@ const TopCards = ({ recOptions, rec, change, receptorData }) => {
     }
     return item.receptor_name;
   };
+
+  // Ordenar recOptions por receptor_name em ordem alfabética
+  const sortedRecOptions = recOptions?.slice().sort((a, b) => 
+    a.receptor_name.localeCompare(b.receptor_name)
+  ) || [];
 
   return (
     <div className='flex gap-4 py-2 w-full'>
@@ -40,7 +42,7 @@ const TopCards = ({ recOptions, rec, change, receptorData }) => {
           onChange={change}
         >
           <option value="">Selecione um receptor...</option>
-          {recOptions?.map((resultado, index) => (
+          {sortedRecOptions.map((resultado, index) => (
             <option key={index} value={createUniqueKey(resultado)}>
               {createDisplayLabel(resultado)}
             </option>
