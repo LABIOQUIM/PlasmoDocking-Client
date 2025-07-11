@@ -11,6 +11,8 @@ import { useTranslations } from 'next-intl';
 import renderItalic from '@/utils/renderItalic';
 import Footer from '@/components/plasmodocking/Footer/Footer';
 
+// import {} from 
+
 export default function Home() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isModalOpen2, setIsModalOpen2] = useState(false);
