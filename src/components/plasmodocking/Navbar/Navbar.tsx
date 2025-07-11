@@ -19,7 +19,7 @@ import renderItalic from '@/utils/renderItalic';
 import LocaleSwitcher from '../i18n/LocaleSwitcher';
 import { AiOutlineMenu, AiOutlineClose } from "react-icons/ai";
 import { useAuthStore } from '@/store/auth';
-
+import IconeBranco from '@/assents/logos/iconeplasmodockingBranco.png'
 const ResponsiveAppBar: React.FC = () => {
   const { logout,  userProfile } = useAuthStore();
   const t = useTranslations('Navbar');
@@ -58,7 +58,7 @@ const ResponsiveAppBar: React.FC = () => {
       <div className="flex items-center">
         <Image
           className='rounded w-auto'
-          src="/logos/iconeplasmodockingBranco.png"
+          src={IconeBranco}
           alt="Your Company"
           width={50}
           height={50}

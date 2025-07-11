@@ -10,6 +10,8 @@ import 'katex/dist/katex.min.css';
 import { useTranslations } from 'next-intl';
 import renderItalic from '@/utils/renderItalic';
 import Footer from '@/components/plasmodocking/Footer/Footer';
+import AutoDock from '@/assents/imagens/autoDock.png'
+import Plasmodockingfluxo from '@/assents/imagens/plasmodockingfluxo.jpeg'
 
 // import {} from 
 
@@ -103,7 +105,7 @@ export default function Home() {
           <div className="bg-white rounded-lg p-4 shadow-sm">
             <div className="flex flex-col items-center">
               <Image
-                src="/imagens/autoDock.png"
+                src={AutoDock}
                 alt="AutoDock"
                 width={400}
                 height={400}
@@ -152,7 +154,7 @@ export default function Home() {
           <div className="rounded-lg bg-white p-4 shadow-sm">
             <div className="flex justify-center flex-col">
               <Image
-                src="/imagens/plasmodockingfluxo.jpeg"
+                src={Plasmodockingfluxo}
                 alt="Fluxo do processo de Plasmodocking"
                 width={700}
                 height={700}

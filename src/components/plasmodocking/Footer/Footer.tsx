@@ -1,5 +1,9 @@
 import * as React from 'react';
 import Image from 'next/image';
+import Labioquim from '@/assents/logos/labioquim.png'
+import Fiocruz from '@/assents/logos/fiocruz.png'
+import Fiocruzro from '@/assents/logos/fiocruzro.png'
+import Unir from '@/assents/logos/unir.jpeg'
 
 const Footer: React.FC = () => {
   return (
@@ -7,7 +11,7 @@ const Footer: React.FC = () => {
       {/* Logo UNIR */}
       <div className="flex items-center justify-center mb-4 md:mb-0">
         <Image
-          src="/logos/unir.jpeg"
+          src={Unir}
           alt="UNIR"
           width={150}
           height={150}
@@ -18,7 +22,7 @@ const Footer: React.FC = () => {
       {/* Logo LABIOQUIM */}
       <div className="flex items-center justify-center mb-4 md:mb-0">
         <Image
-          src="/logos/labioquim.png"
+          src={Labioquim}
           alt="LABIOQUIM"
           width={150}
           height={150}
@@ -29,7 +33,7 @@ const Footer: React.FC = () => {
       {/* Logo FIOCRUZ */}
       <div className="flex items-center justify-center mb-4 md:mb-0">
         <Image
-          src="/logos/fiocruz.png"
+          src={Fiocruz}
           alt="FIOCRUZ"
           width={180}
           height={180}
@@ -40,7 +44,7 @@ const Footer: React.FC = () => {
       {/* Logo FIOCRUZ RO */}
       <div className="flex items-center justify-center mb-4 md:mb-0">
         <Image
-          src="/logos/fiocruzro.png"
+          src={Fiocruzro}
           alt="FIOCRUZ RO"
           width={180}
           height={180}
