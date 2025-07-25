@@ -36,18 +36,18 @@ export const useAuthStore = create<AuthState>()(
         // Limpar o estado do Zustand
         set({ loginResponse: null, userProfile: null });
         
-        // Remover o cookie access-token-plasmodocking
-        if (typeof document !== 'undefined') {
-          document.cookie = 'access-token-plasmodocking=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-        }
+        // // Remover o cookie access-token-plasmodocking
+        // if (typeof document !== 'undefined') {
+        //   document.cookie = 'access-token-plasmodocking=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+        // }
         
-        // Chamar a função existente para limpar outros cookies
+        // // Chamar a função existente para limpar outros cookies
         clearAuthCookies();
         
         // Redirecionar para a página inicial
-        if (typeof window !== 'undefined') {
-          window.location.href = '/';
-        }
+        // if (typeof window !== 'undefined') {
+        //   window.location.href = '/';
+        // }
       },
       isAuthenticated: () => !!get().loginResponse?.access_token,
     }),

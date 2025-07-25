@@ -1,67 +1,68 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { type NextRequest, NextResponse } from "next/server"
-import jwt from "jsonwebtoken"
+import { type NextRequest, NextResponse } from "next/server";
+import jwt, { JwtPayload } from "jsonwebtoken";
 
-export const TOKEN_KEY = "access-token-plasmodocking"
+export const TOKEN_KEY = "access-token-plasmodocking";
 
-// Rotas que podem ser acessadas sem autenticação
-const PUBLIC_ROUTES = ["/", "/about"]
+// Rotas públicas e de autenticação
+const PUBLIC_ROUTES = new Set(["/", "/about"]);
+const AUTH_ROUTES = new Set(["/auth/login", "/auth/signup"]);
+const STATIC_AND_API_PATTERNS = [
+  /^\/api\//,
+  /^\/ _next\//,
+  /\.(ico|png|jpg|jpeg|svg|txt)$/,
+  /^\/favicon\.ico$/,
+  /^\/sitemap\.xml$/,
+  /^\/robots\.txt$/,
+];
+const DEFAULT_REDIRECT = "/";
 
-// Rotas de autenticação que usuários logados NÃO podem acessar
-const AUTH_ROUTES = ["/auth/login", "/auth/singup"]
-
-function isTokenExpired(token: string): boolean {
+function isTokenValid(token?: string): boolean {
+  if (!token) return false;
   try {
-    const decoded = jwt.decode(token) as jwt.JwtPayload | null
-    if (!decoded || !decoded.exp) {
-      return true
-    }
-    const currentTime = Math.floor(Date.now() / 1000)
-    return decoded.exp < currentTime
-  } catch (error) {
-    return true
+    const { exp } = jwt.decode(token) as JwtPayload;
+    return typeof exp === 'number' && exp > Date.now() / 1000;
+  } catch {
+    return false;
   }
 }
 
-export async function middleware(request: NextRequest) {
-  const token = request.cookies.get(TOKEN_KEY)?.value
-  const { pathname } = request.nextUrl
-  
-  console.log('====================================');
-  console.log('Token:', token);
-  console.log('Pathname:', pathname);
-  console.log('====================================');
+export function middleware(request: NextRequest) {
+  const { pathname, origin } = request.nextUrl;
+  const token = request.cookies.get(TOKEN_KEY)?.value;
+  const authenticated = isTokenValid(token);
 
-  // Verificar se o token é válido
-  const isAuthenticated = token && !isTokenExpired(token)
-  console.log(isAuthenticated);
-  
-
-  // Se o usuário está autenticado
-  if (isAuthenticated || token) {
-    // Se tentar acessar páginas de auth, redirecionar para dashboard
-    if (AUTH_ROUTES.includes(pathname)) {
-      return NextResponse.redirect(new URL("/", request.url))
+  // Ignorar rotas estáticas e API
+  for (const pattern of STATIC_AND_API_PATTERNS) {
+    if (pattern.test(pathname)) {
+      return NextResponse.next();
     }
-    
-    // Permitir acesso a todas as outras páginas
-    return NextResponse.next()
   }
 
-  // Se o usuário NÃO está autenticado
-  else {
-    // Permitir acesso apenas às rotas públicas e de auth
-    if (PUBLIC_ROUTES.includes(pathname) || AUTH_ROUTES.includes(pathname)) {
-      return NextResponse.next()
+  // Usuário autenticado
+  if (authenticated) {
+    // Bloquear acesso às páginas de auth se já logado
+    if (AUTH_ROUTES.has(pathname)) {
+      return NextResponse.redirect(`${origin}${DEFAULT_REDIRECT}`);
     }
-    
-    // Redirecionar para login se tentar acessar rota protegida
-    return NextResponse.redirect(new URL("/", request.url))
+    return NextResponse.next();
   }
+
+  // Usuário não autenticado
+  // Permitir apenas rotas públicas e de auth
+  if (PUBLIC_ROUTES.has(pathname) || AUTH_ROUTES.has(pathname)) {
+    return NextResponse.next();
+  }
+
+  // Qualquer outra rota exige autenticação
+  const loginUrl = new URL("/auth/login", origin);
+  loginUrl.searchParams.set("from", pathname);
+  return NextResponse.redirect(loginUrl);
 }
 
 export const config = {
   matcher: [
+    // Aplicar middleware a todas as rotas, exceto as estáticas e API
     "/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)",
   ],
-}
+};

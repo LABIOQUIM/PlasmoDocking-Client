@@ -20,8 +20,9 @@ import LocaleSwitcher from '../i18n/LocaleSwitcher';
 import { AiOutlineMenu, AiOutlineClose } from "react-icons/ai";
 import { useAuthStore } from '@/store/auth';
 import IconeBranco from '@/assents/logos/iconeplasmodockingBranco.png'
+import { clearAuthCookies } from '@/utils/setCookie';
 const ResponsiveAppBar: React.FC = () => {
-  const { logout,  userProfile } = useAuthStore();
+  const { logout, userProfile } = useAuthStore();
   const t = useTranslations('Navbar');
   const [menuOpen, setMenuOpen] = useState(false);
   const isAuthenticated = userProfile ? true : false;
@@ -39,7 +40,7 @@ const ResponsiveAppBar: React.FC = () => {
       description: renderItalic(t('plasmodium_vivax_without_redocking_description')),
     }
   ]
-  
+
   const componentsFalciparum: { title: string; href: string; description: string }[] = [
     {
       title: renderItalic(t('plasmodium_falciparum_with_redocking')),
@@ -52,6 +53,12 @@ const ResponsiveAppBar: React.FC = () => {
       description: renderItalic(t('plasmodium_falciparum_without_redocking_description')),
     }
   ]
+
+  const handleLogout = async () => {
+    logout()
+    await clearAuthCookies()
+    // router.push("/login")
+  }
 
   return (
     <nav className="fixed top-0 h-[70px] bg-[#263554] px-5 md:px-10 py-5 flex justify-between items-center w-full z-[1000] border-b-2 border-black">
@@ -147,7 +154,12 @@ const ResponsiveAppBar: React.FC = () => {
         <LocaleSwitcher />
 
         {isAuthenticated ? (
-          <Button variant="outline" onClick={logout} className='text-base bg-transparent text-white'>
+          <Button variant="outline"
+            onClick={async () => {
+             handleLogout()
+
+            }}
+            className='text-base bg-transparent text-white'>
             {t('logout')}
           </Button>
         ) : (
@@ -243,7 +255,7 @@ const ResponsiveAppBar: React.FC = () => {
               {isAuthenticated ? (
                 <Button
                   variant="outline"
-                  onClick={logout}
+                  onClick={handleLogout}
                   className="w-full py-3 px-4 rounded-md text-base bg-transparent text-white shadow-md hover:bg-gray-600"
                 >
                   {t('logout')}
