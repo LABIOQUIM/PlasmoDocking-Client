@@ -132,8 +132,8 @@ export default function Dashboard() {
     () =>
       receptorData
         ? parseFloat(
-            String(receptorData.energia_original ?? receptorData.ligantes?.[0]?.ligante_energia ?? '0')
-          )
+          String(receptorData.energia_original ?? receptorData.ligantes?.[0]?.ligante_energia ?? '0')
+        )
         : undefined,
     [receptorData]
   )
@@ -173,7 +173,7 @@ export default function Dashboard() {
         {/* Exibe o tempo total do processo, se quiser (opcional) */}
         {typeof processTime === 'number' && (
           <h2 className="font-semibold">
-            {t('time')}: {processTime.toFixed(2)}s
+            {t('time')}: {Math.floor(processTime / 60)}:{String(Math.floor(processTime % 60)).padStart(2, '0')}
           </h2>
         )}
         <h2 className="font-semibold">
