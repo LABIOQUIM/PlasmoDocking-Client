@@ -104,7 +104,9 @@
     "Ligands": "Ligantes",
     "energy": "Energia",
     "search": "Buscando dados.",
-    "search_error": "Erro ao carregar dados."
+    "search_error": "Erro ao carregar dados.",
+    "time": "tempo de execução"
+
   },
   "About": {
     "efficiency_innovation": "Eficiência e Inovação em Docagem Molecular",

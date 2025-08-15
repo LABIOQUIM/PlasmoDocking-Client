@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 
 import React, { useEffect, useMemo, useState } from 'react'
@@ -10,8 +11,8 @@ import formatDate from '@/utils/formatDate'
 import Alert from '@/components/plasmodocking/Alerts/Alert'
 import AtomComponent from '@/components/plasmodocking/atom/Atom'
 import Footer from '@/components/plasmodocking/Footer/Footer'
-import { useAuthStore } from '@/store/auth-store'
 import { useGetProcessProcessProcessIdGet } from '@/api/generate/process/process'
+import { useAuthStore } from '@/store/auth'
 
 export interface Ligante {
   ligante_name: string
@@ -35,29 +36,55 @@ export interface ProcessItem {
   nome: string
   type: string
   created_at: string
-  resultado_final: string
+  resultado_final: any // pode vir array ou objeto (e pode conter um item { time_process })
 }
 
 export default function Dashboard() {
-  const { user } = useAuthStore()
+  const { userProfile } = useAuthStore()
   const searchParams = useSearchParams()
   const processId = searchParams.get('id') ?? ''
   const t = useTranslations('Dashboard')
   const locale = useLocale()
 
   const { isLoading, isError, data } = useGetProcessProcessProcessIdGet(processId)
-
   const process = useMemo(() => data ?? undefined, [data])
 
-  const resultados = useMemo<ResultadoFinal[]>(() => {
-    if (!process) return []
+  /**
+   * Normaliza o resultado_final:
+   * - Garante array
+   * - Procura por um item com `time_process`
+   * - Remove esse item da lista e guarda o valor em `processTime`
+   */
+  const { resultados, processTime } = useMemo(() => {
+    if (!process) return { resultados: [] as ResultadoFinal[], processTime: undefined as number | undefined }
+
+    // Pode vir array ou objeto único
+    let arr: any[] = []
+    const raw = process.resultado_final
+
     try {
-      const parsed = process.resultado_final
-      return Array.isArray(parsed) ? parsed : [parsed]
-    } catch (e) {
-      console.error('Erro ao fazer parse de resultado_final:', e)
-      return []
+      // Se por acaso vier string JSON (incomum, mas seguro tratar)
+      const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw
+      arr = Array.isArray(parsed) ? parsed.slice() : [parsed]
+    } catch {
+      // fallback: tenta usar como já vem
+      arr = Array.isArray(raw) ? raw.slice() : [raw]
     }
+
+    // Encontra item com time_process
+    const idx = arr.findIndex(
+      (item) => item && typeof item === 'object' && Object.prototype.hasOwnProperty.call(item, 'time_process')
+    )
+
+    let time: number | undefined = undefined
+    if (idx !== -1) {
+      const val = Number(arr[idx]?.time_process)
+      time = Number.isFinite(val) ? val : undefined
+      // remove da lista
+      arr.splice(idx, 1)
+    }
+
+    return { resultados: arr as ResultadoFinal[], processTime: time }
   }, [process])
 
   // Estado agora armazena a chave única (receptor_name|molecule_name)
@@ -73,38 +100,42 @@ export default function Dashboard() {
     return uniqueKey ? uniqueKey.split('|')[0] : ''
   }
 
-  // Inicializar com o primeiro receptor quando os dados carregarem
+  // Inicializa com o primeiro receptor quando os dados carregarem
   useEffect(() => {
     if (resultados.length && !selectedReceptorKey) {
       const firstKey = createUniqueKey(resultados[0])
       setSelectedReceptorKey(firstKey)
     }
-    console.log('Selected receptor key:', selectedReceptorKey)
-  }, [resultados, selectedReceptorKey])
+    // opcional: log do tempo do processo
+    if (processTime !== undefined) {
+      console.log('Tempo total do processo (s):', processTime)
+    }
+  }, [resultados, selectedReceptorKey, processTime])
 
   // Encontrar o receptor baseado na chave única
   const receptorData = useMemo<ResultadoFinal | undefined>(() => {
     if (!selectedReceptorKey) return undefined
-    
     const [receptorName, moleculeName] = selectedReceptorKey.split('|')
-    return resultados.find(r => 
-      r.receptor_name === receptorName && 
-      (r.molecule_name?.trim() || '') === moleculeName
+    return resultados.find(
+      (r) => r.receptor_name === receptorName && (r.molecule_name?.trim() || '') === moleculeName
     )
   }, [resultados, selectedReceptorKey])
 
-  const liganteNames = useMemo(() =>
-    receptorData?.ligantes.map(l => l.ligante_name) ?? [], [receptorData]
+  const liganteNames = useMemo(() => receptorData?.ligantes.map((l) => l.ligante_name) ?? [], [receptorData])
+
+  const liganteEnergias = useMemo(
+    () => receptorData?.ligantes.map((l) => parseFloat(String(l.ligante_energia))) ?? [],
+    [receptorData]
   )
 
-  const liganteEnergias = useMemo(() =>
-    receptorData?.ligantes.map(l => parseFloat(l.ligante_energia)) ?? [], [receptorData]
-  )
-
-  const energiaRedocking = useMemo(() =>
-    receptorData
-      ? parseFloat(receptorData.energia_original ?? receptorData.ligantes?.[0]?.ligante_energia ?? '0')
-      : undefined, [receptorData]
+  const energiaRedocking = useMemo(
+    () =>
+      receptorData
+        ? parseFloat(
+            String(receptorData.energia_original ?? receptorData.ligantes?.[0]?.ligante_energia ?? '0')
+          )
+        : undefined,
+    [receptorData]
   )
 
   // Handler para mudança de receptor
@@ -133,10 +164,25 @@ export default function Dashboard() {
   return (
     <div className="p-4 bg-gray-100 mt-12">
       <header className="flex flex-wrap justify-between items-center bg-white border p-4 rounded-lg space-y-2 sm:space-y-0">
-        <h2 className="font-semibold">{t('user')}: {user?.username}</h2>
-        <h2 className="font-semibold">{t('process')}: {process.nome}</h2>
-        <h2 className="font-semibold">{t('date')}: {formatDate(process.created_at, locale)}</h2>
-        <h2 className="font-semibold">{t('type')}: <em>{process.type}</em></h2>
+        <h2 className="font-semibold">
+          {t('user')}: {userProfile?.username}
+        </h2>
+        <h2 className="font-semibold">
+          {t('process')}: {process.nome}
+        </h2>
+        {/* Exibe o tempo total do processo, se quiser (opcional) */}
+        {typeof processTime === 'number' && (
+          <h2 className="font-semibold">
+            {t('time')}: {processTime.toFixed(2)}s
+          </h2>
+        )}
+        <h2 className="font-semibold">
+          {t('date')}: {formatDate(process.created_at, locale)}
+        </h2>
+        <h2 className="font-semibold">
+          {t('type')}: <em>{process.type}</em>
+        </h2>
+
       </header>
 
       <TopCards
@@ -154,7 +200,7 @@ export default function Dashboard() {
           energiaRedocking={energiaRedocking}
         />
         <TabelaLigantes
-          user={user?.username}
+          user={userProfile?.username}
           name_process={process.nome}
           macromolecula={extractReceptorName(selectedReceptorKey)}
           ligantes={receptorData?.ligantes ?? []}

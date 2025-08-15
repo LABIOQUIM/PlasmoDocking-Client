@@ -104,7 +104,8 @@
     "Ligands": "Ligands",
     "energy": "Energy",
     "search": "Fetching data.",
-    "search_error": "Error loading data."
+    "search_error": "Error loading data.",
+    "time": "execution time"
   },
   "About": {
     "efficiency_innovation": "Efficiency and Innovation in Molecular Docking",
